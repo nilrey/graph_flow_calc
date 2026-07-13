@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Отчёт о выполнении расчёта</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; background: #ffffff; color: #222222; }
+        h1 { margin-bottom: 25px; font-size: 24px; }
+        h2 { margin-top: 30px; margin-bottom: 12px; font-size: 18px; }
+        table { border-collapse: collapse; width: 100%; font-size: 14px; }
+        th, td { border: 1px solid #999999; padding: 9px 12px; text-align: left; vertical-align: top; }
+        th { background: #eeeeee; font-weight: bold; }
+        td:first-child { width: 42%; font-weight: bold; }
+        .status-success { color: #167a2e; font-weight: bold; }
+        .status-error { color: #b42318; font-weight: bold; }
+        .error-text { color: #b42318; white-space: pre-wrap; word-break: break-word; }
+        .report-footer { margin-top: 25px; color: #666666; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <h1>Отчёт о выполнении расчёта</h1>
+
+    <section>
+        <h2>Результат выполнения</h2>
+        <table>
+            <tr><th>Параметр</th><th>Значение</th></tr>
+            <tr>
+                <td>Статус расчёта</td>
+                <td class="{# { status_class } #}">{# { status_text } #}</td>
+            </tr>
+        </table>
+    </section>
+
+    {% if error %}
+    <section>
+        <h2>Сведения об ошибке</h2>
+        <table>
+            <tr><th>Параметр</th><th>Значение</th></tr>
+            <tr>
+                <td>Код ошибки</td>
+                <td class="error-text">{# { error.code or "Не определён" } #}</td>
+            </tr>
+            <tr>
+                <td>Описание ошибки</td>
+                <td class="error-text">{# { error.message or "Описание отсутствует" } #}</td>
+            </tr>
+        </table>
+    </section>
+    {% endif %}
+
+    <section>
+        <h2>Время выполнения</h2>
+        <table>
+            <tr><th>Параметр</th><th>Значение</th></tr>
+            <tr>
+                <td>Время начала расчёта</td>
+                <td>{# { start_time.strftime('%d.%m.%Y %H:%M:%S.%f')[:-3] if start_time else "Не определено" } #}</td>
+            </tr>
+            <tr>
+                <td>Время окончания расчёта</td>
+                <td>{# { end_time.strftime('%d.%m.%Y %H:%M:%S.%f')[:-3] if end_time else "Не определено" } #}</td>
+            </tr>
+            <tr>
+                <td>Затраченное время</td>
+                <td>{# { "%.6f сек."|format(elapsed_seconds) if elapsed_seconds is not none else "Не определено" } #}</td>
+            </tr>
+        </table>
+    </section>
+
+    <section>
+        <h2>Характеристики входного графа</h2>
+        <table>
+            <tr><th>Характеристика</th><th>Значение</th></tr>
+            <tr>
+                <td>Количество узлов</td>
+                <td>{# { graph.nodes_count } #}</td>
+            </tr>
+            <tr>
+                <td>Максимальная глубина графа</td>
+                <td>{# { graph.max_depth } #}</td>
+            </tr>
+            <tr>
+                <td>Количество сгенерированных ошибок значений свойств узлов</td>
+                <td>{# { graph.value_errors_count } #}</td>
+            </tr>
+            <tr>
+                <td>Количество сгенерированных ошибок состава свойств узлов</td>
+                <td>{# { graph.parameter_errors_count } #}</td>
+            </tr>
+        </table>
+    </section>
+
+    <div class="report-footer">Отчёт сформирован автоматически.</div>
+</body>
+</html>

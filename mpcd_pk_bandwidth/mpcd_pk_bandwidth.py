@@ -1,8 +1,11 @@
 import argparse
 import networkx as nx
 import matplotlib.pyplot as plt
-
 from .constants import HELP_TEXT, SCRIPT_VERSION
+
+from .output_data import (
+    create_report_html
+)
 
 
 def parse_args():
@@ -24,16 +27,60 @@ def parse_args():
     return p.parse_args()
 
 
-def get_test_graph():
+def get_test_graph(get_big = False ):
+    if get_big:
+        edges = [
+            # Источник -> первый слой (5 ребер)
+            ('pt_1', 'pt_2', 4),
+            ('pt_1', 'pt_3', 3),
+            ('pt_1', 'pt_4', 5),
+            ('pt_1', 'pt_5', 2),
+            ('pt_1', 'pt_6', 6),
+            
+            # Слой 1 -> Слой 2 (10 ребер с перекрестными связями)
+            ('pt_2', 'pt_7', 3),
+            ('pt_2', 'pt_8', 4),
+            ('pt_3', 'pt_7', 2),
+            ('pt_3', 'pt_9', 5),
+            ('pt_4', 'pt_8', 3),
+            ('pt_4', 'pt_10', 4),
+            ('pt_5', 'pt_9', 6),
+            ('pt_5', 'pt_11', 2),
+            ('pt_6', 'pt_10', 3),
+            ('pt_6', 'pt_11', 5),
+            
+            # Слой 2 -> Слой 3 (9 ребер с перекрестными связями)
+            ('pt_7', 'pt_12', 4),
+            ('pt_7', 'pt_13', 2),
+            ('pt_8', 'pt_12', 3),
+            ('pt_8', 'pt_14', 5),
+            ('pt_9', 'pt_13', 4),
+            ('pt_9', 'pt_15', 3),
+            ('pt_10', 'pt_14', 6),
+            ('pt_10', 'pt_16', 2),
+            ('pt_11', 'pt_15', 4),
+            
+            # Слой 3 -> сток (5 ребер)
+            ('pt_12', 'pt_27', 3),
+            ('pt_13', 'pt_27', 5),
+            ('pt_14', 'pt_27', 4),
+            ('pt_15', 'pt_27', 2),
+            ('pt_16', 'pt_27', 6),
+        ]
+    else:
+        edges = [
+            ('pt_1', 'pt_2', 4),
+            ('pt_1', 'pt_3', 2),
+            ('pt_2', 'pt_4', 3),
+            ('pt_3', 'pt_4', 2),
+            ('pt_2', 'pt_5', 1),
+            ('pt_4', 'pt_6', 4),
+            ('pt_5', 'pt_6', 1)
+        ]
     G = nx.DiGraph()
-    G.add_edge('S', 'A', capacity=4)
-    G.add_edge('S', 'B', capacity=2)
-    G.add_edge('A', 'C', capacity=3)
-    G.add_edge('B', 'C', capacity=2)
-    G.add_edge('B', 'D', capacity=1)
-    G.add_edge('C', 'T', capacity=4)
-    G.add_edge('D', 'T', capacity=1)
-    return G, 'S', 'T'
+    for u, v, cap in edges:
+        G.add_edge(u, v, capacity=cap)
+    return G, 'pt_1', 'pt_6'
 
 
 def compute_max_flow(G, s, t):
@@ -91,22 +138,25 @@ def main():
     flow_val, flow_dict = compute_max_flow(G, start, end)
     # output = format_output(flow_val, flow_dict, G)
     # print(output)
-    draw_graph(G, start, end, flow_val, flow_dict )
+    create_report_html()
+
+    draw_pop_graph(G, start, end, flow_val, flow_dict )
         
 
-def draw_graph(G, start, end, flow_val, flow_dict):
+def draw_pop_graph(G, start, end, flow_val, flow_dict):
     # Визуализация выходного графа
 
     pos = nx.spring_layout(G)
     # Фиксация координат узлов в абстрактной системе координат (не зависят от размера графика)
-    pos = {
-        'S': (0, 0),
-        'A': (1, 1),
-        'B': (1, -1),
-        'C': (2, 0.5),
-        'D': (2, -0.5),
-        'T': (5, 0)
-    }
+    point_tag = "pt_"
+    # pos = {
+    #     'S': (0, 0),
+    #     'A': (1, 1),
+    #     'B': (2, 2),
+    #     'C': (3, 3),
+    #     'D': (4, 4),
+    #     'T': (5, 5)
+    # }
     plt.figure(figsize=(10, 10))
 
     # Разный цвет для крайних точек

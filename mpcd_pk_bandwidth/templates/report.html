@@ -26,7 +26,7 @@
             <tr><th>Параметр</th><th>Значение</th></tr>
             <tr>
                 <td>Статус расчёта</td>
-                <td class="{# { status_class } #}">{# { status_text } #}</td>
+                <td class="{{ status_class }}">{{ status_text }}</td>
             </tr>
         </table>
     </section>
@@ -38,11 +38,11 @@
             <tr><th>Параметр</th><th>Значение</th></tr>
             <tr>
                 <td>Код ошибки</td>
-                <td class="error-text">{# { error.code or "Не определён" } #}</td>
+                <td class="error-text">{{ error.code or "Не определён" }}</td>
             </tr>
             <tr>
                 <td>Описание ошибки</td>
-                <td class="error-text">{# { error.message or "Описание отсутствует" } #}</td>
+                <td class="error-text">{{ error.message or "Описание отсутствует" }}</td>
             </tr>
         </table>
     </section>
@@ -54,15 +54,15 @@
             <tr><th>Параметр</th><th>Значение</th></tr>
             <tr>
                 <td>Время начала расчёта</td>
-                <td>{# { start_time.strftime('%d.%m.%Y %H:%M:%S.%f')[:-3] if start_time else "Не определено" } #}</td>
+                <td>{{ start_time.strftime('%d.%m.%Y %H:%M:%S.%f')[:-3] if start_time else "Не определено" }}</td>
             </tr>
             <tr>
                 <td>Время окончания расчёта</td>
-                <td>{# { end_time.strftime('%d.%m.%Y %H:%M:%S.%f')[:-3] if end_time else "Не определено" } #}</td>
+                <td>{{ end_time.strftime('%d.%m.%Y %H:%M:%S.%f')[:-3] if end_time else "Не определено" }}</td>
             </tr>
             <tr>
                 <td>Затраченное время</td>
-                <td>{# { "%.6f сек."|format(elapsed_seconds) if elapsed_seconds is not none else "Не определено" } #}</td>
+                <td>{{ "%.6f сек."|format(elapsed_seconds) if elapsed_seconds is not none else "Не определено" }}</td>
             </tr>
         </table>
     </section>
@@ -73,19 +73,19 @@
             <tr><th>Характеристика</th><th>Значение</th></tr>
             <tr>
                 <td>Количество узлов</td>
-                <td>{# { graph.nodes_count } #}</td>
+                <td>{{ graph.nodes_count }}</td>
             </tr>
             <tr>
                 <td>Максимальная глубина графа</td>
-                <td>{# { graph.max_depth } #}</td>
+                <td>{{ graph.max_depth }}</td>
             </tr>
             <tr>
                 <td>Количество сгенерированных ошибок значений свойств узлов</td>
-                <td>{# { graph.value_errors_count } #}</td>
+                <td>{{ graph.value_errors_count }}</td>
             </tr>
             <tr>
                 <td>Количество сгенерированных ошибок состава свойств узлов</td>
-                <td>{# { graph.parameter_errors_count } #}</td>
+                <td>{{ graph.parameter_errors_count }}</td>
             </tr>
         </table>
     </section>

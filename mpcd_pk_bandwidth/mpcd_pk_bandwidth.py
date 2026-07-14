@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 from .constants import HELP_TEXT, SCRIPT_VERSION
 
 from .output_data import (
-    create_report_html
+    save_report_html
 )
 
 
@@ -90,7 +90,7 @@ def compute_max_flow(G, s, t):
 def format_output(flow_val, flow_dict, G):
     lines = []
     lines.append(f"max flow: {flow_val}")
-    lines.append("flow dict:")
+    lines.append("Входные данные: потоки и веса")
     for u in flow_dict:
         for v in flow_dict[u]:
             if flow_dict[u][v] > 0:
@@ -111,7 +111,7 @@ def format_output(flow_val, flow_dict, G):
                 })
                 idx += 1
     
-    lines.append("\nflow distribution table:")
+    lines.append("\nтаблица распредения потоков:")
     lines.append(f"{'#':<4} {'from':<6} {'to':<6} {'flow':<8} {'cap':<8}")
     for row in flow_table:
         lines.append(f"{row['n']:<4} {row['from']:<6} {row['to']:<6} {row['flow']:<8} {row['cap']:<8}")
@@ -136,9 +136,11 @@ def main():
     
     G, start, end = get_test_graph()
     flow_val, flow_dict = compute_max_flow(G, start, end)
-    # output = format_output(flow_val, flow_dict, G)
-    # print(output)
-    create_report_html()
+    
+    output = format_output(flow_val, flow_dict, G)
+    print(output)
+
+    # save_report_html()
 
     draw_pop_graph(G, start, end, flow_val, flow_dict )
         

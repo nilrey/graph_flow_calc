@@ -40,7 +40,7 @@ python -m venv .venv
 
 ```powershell
 python -m pip install --upgrade pip
-python -m pip install -r .\script_1\requirements.txt
+python -m pip install -r .\requirements.txt
 ```
 
 Если PowerShell запрещает активацию окружения:
@@ -61,7 +61,7 @@ Set-ExecutionPolicy -Scope Process Bypass
 Затем запустите BAT-файл:
 
 ```powershell
-.\script_1\run.bat
+.\mpcd_ch\run.bat
 ```
 
 или один из тестовых примеров
@@ -70,12 +70,12 @@ Set-ExecutionPolicy -Scope Process Bypass
 python -m mpcd_ch.mpcd_ch_bandwidth a:1 m:1 ii:0 io:0 of:".\mpcd_ch_results\test"
 ```
 
-`run.bat` запускает модуль `opcd.opcd_bandwidth` и сохраняет выходные файлы в папку `results`.
+`run.bat` запускает модуль `mpcd_ch.mpcd_ch_bandwidth` и сохраняет выходные файлы в папку `mpcd_ch_results`.
 
 Параметры запуска можно изменить непосредственно в `run.bat`:
 
 ```bat
-python -m script_1.cn_reliability_001 a:2 m:0 ii:0 io:0 gd:5 cn:3 e:1 re:6 ep:0 ev:0 of:"%CD%\results"
+python -m mpcd_ch.mpcd_ch_bandwidth a:1 m:0 ii:0 io:0 gd:5 cn:3 e:1 re:6 ep:0 ev:0 of:"%CD%\mpcd_ch_results"
 ```
 
 > `run.bat` использует команду `python`, поэтому перед запуском должно быть активировано виртуальное окружение `.venv`.

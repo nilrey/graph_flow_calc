@@ -9,7 +9,7 @@ from pathlib import Path
 from time import perf_counter
 from typing import Sequence
 
-from .calc_channel_bandwidth import calc_channel_bandwidth
+from .algorithm import calc_channel_bandwidth
 from .generator import (
     build_default_graph_1,
     build_default_graph_2,

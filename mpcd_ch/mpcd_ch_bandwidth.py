@@ -747,7 +747,7 @@ def run(
 
         validate_graph(graph)
 
-        # Расчёт
+        # Расчет
         calculated_graph = calc_bandwidth(graph)
 
         path = calculated_graph.graph.get("path", [])
@@ -927,6 +927,7 @@ def main(
 
         return 1
 
+    # Был выполнен ver или ?.
     if parsed_arguments is None:
         return 0
 

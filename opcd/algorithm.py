@@ -1,29 +1,11 @@
-import copy
 import logging
-from time import perf_counter
-
 import networkx as nx
+from time import perf_counter
 
 logger = logging.getLogger(__name__)
 
 
 def calc_bandwidth(G: nx.Graph) -> nx.Graph:
-    """
-    Рассчитывает пропускную способность одно-маршрутного направления связи.
-
-    Используется алгоритм максимального потока Эдмондса-Карпа.
-    Для графа-цепочки результат эквивалентен минимальной пропускной способности ребра.
-
-    Параметры:
-        G: nx.Graph — граф направления связи.
-            Должен содержать:
-            - G.graph['source'] — идентификатор начального узла
-            - G.graph['target'] — идентификатор конечного узла
-            - у каждого ребра атрибут 'LP' (пропускная способность, число >= 0)
-
-    Возвращает:
-        nx.Graph — исходный граф с добавленным атрибутом G.graph['P'] (пропускная способность направления)
-    """
     start_time = perf_counter()
 
     source = G.graph.get("source")

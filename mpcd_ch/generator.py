@@ -5,15 +5,10 @@ import networkx as nx
 logger = logging.getLogger(__name__)
 
 
-# ==================== КОНТРОЛЬНЫЕ ПРИМЕРЫ ====================
+# Создание предустановленных графов
 
 def build_default_graph_1() -> nx.Graph:
-    """
-    Контрольный пример 1: два параллельных пути.
-    Путь 1: УС1-УС2-УС4 (LP: 100, 80)  -> минимум 80
-    Путь 2: УС1-УС3-УС4 (LP: 90, 95)   -> минимум 90
-    Ожидаемый результат: P = 90 (путь 2)
-    """
+    # Два параллельных пути. Ожидаемый результат: P = 90
     G = nx.Graph()
 
     nodes = ["УС1", "УС2", "УС3", "УС4"]
@@ -38,13 +33,7 @@ def build_default_graph_1() -> nx.Graph:
 
 
 def build_default_graph_2() -> nx.Graph:
-    """
-    Контрольный пример 2: три параллельных пути.
-    Путь 1: УС1-УС2-УС5 (LP: 50, 60)   -> мин 50
-    Путь 2: УС1-УС3-УС5 (LP: 70, 80)   -> мин 70
-    Путь 3: УС1-УС4-УС5 (LP: 100, 40)  -> мин 40
-    Ожидаемый результат: P = 70 (путь 2)
-    """
+    # Три параллельных пути. Ожидаемый результат: P = 70
     G = nx.Graph()
 
     nodes = ["УС1", "УС2", "УС3", "УС4", "УС5"]
@@ -73,14 +62,7 @@ def build_default_graph_2() -> nx.Graph:
 
 
 def build_default_graph_3() -> nx.Graph:
-    """
-    Контрольный пример 3: сложная сеть с общими узлами.
-    УС1-УС2 (100), УС2-УС4 (30), УС4-УС6 (50)
-    УС1-УС3 (80), УС3-УС4 (90), УС4-УС5 (40), УС5-УС6 (60)
-    УС1-УС3-УС4-УС6 -> мин(80,90,50) = 50
-    УС1-УС2-УС4-УС5-УС6 -> мин(100,30,40,60) = 30
-    Ожидаемый результат: P = 50
-    """
+    # Сложная сеть с общими узлами. Ожидаемый результат: P = 50
     G = nx.Graph()
 
     nodes = ["УС1", "УС2", "УС3", "УС4", "УС5", "УС6"]
@@ -108,39 +90,37 @@ def build_default_graph_3() -> nx.Graph:
     return G
 
 
-# ==================== ВАЛИДАЦИЯ ====================
-
 def validate_graph(G: nx.Graph) -> bool:
     """
-    Проверяет граф перед расчётом.
+    Проверяет граф перед расчетом.
 
     Проверяется:
     - заданы ли source и target;
     - существуют ли source и target;
     - является ли граф связным;
-    - есть ли у всех рёбер атрибут LP;
+    - есть ли у всех ребер атрибут LP;
     - LP является числом >= 0.
     """
     if G.number_of_nodes() == 0:
-        raise ValueError("Graph is empty!")
+        raise ValueError("Ошибка: граф пустой!")
 
     source = G.graph.get("source")
     target = G.graph.get("target")
 
     if source is None:
-        raise ValueError("Source is not set: G.graph['source']!")
+        raise ValueError("Не задан исходный узел: G.graph['source']!")
 
     if target is None:
-        raise ValueError("Target is not set: G.graph['target']!")
+        raise ValueError("Не задан целевой узел: G.graph['target']!")
 
     if source not in G.nodes:
-        raise ValueError(f"Source node {source} does not exist in graph!")
+        raise ValueError(f"Исходный узел {source} отсутствует в графе!")
 
     if target not in G.nodes:
-        raise ValueError(f"Target node {target} does not exist in graph!")
+        raise ValueError(f"Целевой узел {target} отсутствует в графе!")
 
     if not nx.is_connected(G):
-        raise ValueError("Graph must be connected!")
+        raise ValueError("Граф должен быть связным!")
 
     required_attrs = ["LP"]
 
@@ -148,21 +128,21 @@ def validate_graph(G: nx.Graph) -> bool:
         for attr in required_attrs:
             if attr not in attrs:
                 raise ValueError(
-                    f"Edge ({u}, {v}) has no required attribute {attr}!"
+                    f"У ребра ({u}, {v}) отсутствует требуемый атрибут {attr}!"
                 )
 
             try:
                 value = float(attrs[attr])
             except (TypeError, ValueError) as error:
                 raise ValueError(
-                    f"Attribute {attr} of edge ({u}, {v}) must be numeric! "
-                    f"Current value: {attrs[attr]!r}"
+                    f"Атрибут {attr} ребра ({u}, {v}) должен быть числовым! "
+                    f"Текущее значение: {attrs[attr]!r}"
                 ) from error
 
             if value < 0:
                 raise ValueError(
-                    f"Edge ({u}, {v}) has invalid LP value: "
-                    f"LP must be >= 0, got {value}"
+                    f"У ребра ({u}, {v}) недопустимое значение LP: "
+                    f"LP должно быть >= 0, получено {value}"
                 )
 
     logger.info(
@@ -175,21 +155,13 @@ def validate_graph(G: nx.Graph) -> bool:
     return True
 
 
-# ==================== ГЕНЕРАЦИЯ ОШИБОК ====================
+# Генерация ошибкок
 
-def distort_edge_parameters(
+def distort_parameters(
     G: nx.Graph,
     error_parameter: int = 0,
     error_value: int = 0,
 ) -> nx.Graph:
-    """
-    Искажает параметры рёбер графа.
-
-    error_parameter:
-        Количество рёбер, у которых будет удалён атрибут LP.
-    error_value:
-        Количество рёбер, у которых значение LP будет заменено на некорректное.
-    """
     if error_parameter < 0:
         raise ValueError("Количество ошибок состава параметров не может быть отрицательным.")
 
@@ -224,7 +196,7 @@ def distort_edge_parameters(
     G.graph["count_ev"] = count_ev
 
     logger.info(
-        "Искажение параметров рёбер завершено: count_ep=%d, count_ev=%d",
+        "Искажение параметров ребер завершено: count_ep=%d, count_ev=%d",
         count_ep,
         count_ev,
     )
@@ -232,33 +204,23 @@ def distort_edge_parameters(
     return G
 
 
-# ==================== ГЕНЕРАЦИЯ СЛУЧАЙНОГО ГРАФА ====================
+# Генерация случайного графа с заданным числом узлов и ребер
 
 def generate_random_graph(
-    num_nodes: int,
-    num_edges: int,
-    lp_min: int = 10,
-    lp_max: int = 100,
-    error_parameter: int = 0,
-    error_value: int = 0,
+    num_nodes: int, # количество узлов (>= 2)
+    num_edges: int, # количество ребер (>= num_nodes - 1)
+    lp_min: int = 10, # минимальное значение LP
+    lp_max: int = 100, # максимальное значение LP
+    error_parameter: int = 0, # количество ребер с удаленным LP
+    error_value: int = 0, # количество ребер с некорректным LP
 ) -> nx.Graph:
-    """
-    Генерирует случайный связный граф с заданным числом узлов и рёбер.
 
-    Параметры:
-        num_nodes: количество узлов (>= 2)
-        num_edges: количество рёбер (>= num_nodes - 1)
-        lp_min: минимальное значение LP
-        lp_max: максимальное значение LP
-        error_parameter: количество рёбер с удалённым LP
-        error_value: количество рёбер с некорректным LP
-    """
     if num_nodes < 2:
         raise ValueError("Количество узлов должно быть не меньше 2.")
 
     if num_edges < num_nodes - 1:
         raise ValueError(
-            f"Количество рёбер должно быть не меньше {num_nodes - 1} "
+            f"Количество ребер должно быть не меньше {num_nodes - 1} "
             f"(для связности графа)."
         )
 
@@ -271,7 +233,7 @@ def generate_random_graph(
     if lp_max <= lp_min:
         raise ValueError("lp_max должен быть больше lp_min.")
 
-    # Создаём дерево (остов) для гарантии связности
+    # Создаем дерево (остов) для гарантии связности
     G = nx.Graph()
 
     nodes = [f"УС{i+1}" for i in range(num_nodes)]
@@ -281,12 +243,12 @@ def generate_random_graph(
     G.graph["source"] = nodes[0]
     G.graph["target"] = nodes[-1]
 
-    # Добавляем рёбра дерева (цепочка для простоты)
+    # Добавляем ребра дерева 
     for i in range(num_nodes - 1):
         lp = random.randint(lp_min, lp_max)
         G.add_edge(nodes[i], nodes[i + 1], LP=lp)
 
-    # Добавляем дополнительные рёбра
+    # Добавляем дополнительные ребра
     additional_edges = num_edges - (num_nodes - 1)
     attempts = 0
     max_attempts = additional_edges * 10
@@ -302,13 +264,13 @@ def generate_random_graph(
 
     if additional_edges > 0:
         logger.warning(
-            "Не удалось добавить все рёбра: добавлено %d из %d",
+            "Не удалось добавить все ребра: добавлено %d из %d",
             num_edges - additional_edges - (num_nodes - 1),
             num_edges - (num_nodes - 1),
         )
 
     if error_parameter != 0 or error_value != 0:
-        G = distort_edge_parameters(G, error_parameter, error_value)
+        G = distort_parameters(G, error_parameter, error_value)
 
     logger.info(
         "Случайный граф создан: nodes=%d, edges=%d, lp_min=%d, lp_max=%d",

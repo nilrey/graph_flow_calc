@@ -5,15 +5,10 @@ import networkx as nx
 logger = logging.getLogger(__name__)
 
 
-# ==================== КОНТРОЛЬНЫЕ ПРИМЕРЫ ====================
+# Создание предустановленных графов
 
 def build_default_graph_1() -> nx.DiGraph:
-    """
-    Контрольный пример 1: два параллельных пути (направленный граф).
-    Путь 1: УС1->УС2->УС4 (LP: 100, 80)
-    Путь 2: УС1->УС3->УС4 (LP: 90, 95)
-    Ожидаемый результат: P = 170 (сумма потоков)
-    """
+    # два параллельных пути (направленный граф). Ожидаемый результат: P = 170
     G = nx.DiGraph()
 
     nodes = ["УС1", "УС2", "УС3", "УС4"]
@@ -38,13 +33,7 @@ def build_default_graph_1() -> nx.DiGraph:
 
 
 def build_default_graph_2() -> nx.DiGraph:
-    """
-    Контрольный пример 2: три параллельных пути.
-    Путь 1: УС1->УС2->УС5 (LP: 50, 60)   -> поток 50
-    Путь 2: УС1->УС3->УС5 (LP: 70, 80)   -> поток 70
-    Путь 3: УС1->УС4->УС5 (LP: 100, 40)  -> поток 40
-    Ожидаемый результат: P = 160 (сумма)
-    """
+    # Граф состоит из трех параллельных путей. Ожидаемый результат: P = 160
     G = nx.DiGraph()
 
     nodes = ["УС1", "УС2", "УС3", "УС4", "УС5"]
@@ -73,10 +62,7 @@ def build_default_graph_2() -> nx.DiGraph:
 
 
 def build_default_graph_3() -> nx.DiGraph:
-    """
-    Контрольный пример 3: сложная сеть с общими узлами.
-    Ожидаемый результат: P = 90 (поиск максимального потока)
-    """
+    # Граф с общими узлами - поиск максимального потока. Ожидаемый результат: P = 90
     G = nx.DiGraph()
 
     nodes = ["УС1", "УС2", "УС3", "УС4", "УС5", "УС6"]
@@ -104,17 +90,40 @@ def build_default_graph_3() -> nx.DiGraph:
     return G
 
 
-# ==================== ВАЛИДАЦИЯ ====================
+def build_default_graph_4() -> nx.DiGraph:
+    # Пример где два узла с разной пропускной способностью в обе стороны. Ожидаемый результат: P = 80 (поток - ветка от УС1 к УС3 через УС2). При смене направления (поток - ветка от УС3 к УС1 через УС2) ожидаемый результат 50
+    G = nx.DiGraph()
+
+    nodes = ["УС1", "УС2", "УС3"]
+    for node in nodes:
+        G.add_node(node)
+
+    G.graph["source"] = "УС1"
+    G.graph["target"] = "УС3"
+
+    G.add_edge("УС1", "УС2", LP=100)
+    G.add_edge("УС2", "УС1", LP=50)   # обратное направление с другой пропускной способностью
+    G.add_edge("УС2", "УС3", LP=80)
+    G.add_edge("УС3", "УС2", LP=80)   # симметричное, но отдельное ребро
+
+    logger.info(
+        "Создан стандартный граф №4: nodes=%d, edges=%d, expected_P=80",
+        G.number_of_nodes(),
+        G.number_of_edges(),
+    )
+
+    return G
+
 
 def validate_graph(G: nx.Graph) -> bool:
     """
-    Проверяет граф перед расчётом.
+    Проверяет граф перед расчетом.
 
     Проверяется:
     - заданы ли source и target;
     - существуют ли source и target;
     - является ли граф направленным;
-    - есть ли у всех рёбер атрибут LP;
+    - есть ли у всех ребер атрибут LP;
     - LP является числом >= 0.
     """
     if G.number_of_nodes() == 0:
@@ -171,16 +180,11 @@ def validate_graph(G: nx.Graph) -> bool:
     return True
 
 
-# ==================== ГЕНЕРАЦИЯ ОШИБОК ====================
-
 def distort_edge_parameters(
     G: nx.Graph,
     error_parameter: int = 0,
     error_value: int = 0,
 ) -> nx.Graph:
-    """
-    Искажает параметры рёбер графа.
-    """
     if error_parameter < 0:
         raise ValueError("Количество ошибок состава параметров не может быть отрицательным.")
 
@@ -197,11 +201,13 @@ def distort_edge_parameters(
     count_ep = min(error_parameter, len(edges))
     count_ev = min(error_value, len(edges))
 
+    # Удаление параметра LP
     if count_ep > 0:
         error_edges = random.sample(edges, k=count_ep)
         for u, v in error_edges:
             G.edges[u, v].pop("LP", None)
 
+    # Искажение значения LP
     if count_ev > 0:
         error_edges = random.sample(edges, k=count_ev)
         invalid_values = [-1, None, "error", "abc"]
@@ -213,7 +219,7 @@ def distort_edge_parameters(
     G.graph["count_ev"] = count_ev
 
     logger.info(
-        "Искажение параметров рёбер завершено: count_ep=%d, count_ev=%d",
+        "Искажение параметров ребер завершено: count_ep=%d, count_ev=%d",
         count_ep,
         count_ev,
     )
@@ -221,7 +227,7 @@ def distort_edge_parameters(
     return G
 
 
-# ==================== ГЕНЕРАЦИЯ СЛУЧАЙНОГО ГРАФА ====================
+# Генерация случайного связного направленного граф
 
 def generate_random_graph(
     num_nodes: int,
@@ -231,15 +237,13 @@ def generate_random_graph(
     error_parameter: int = 0,
     error_value: int = 0,
 ) -> nx.DiGraph:
-    """
-    Генерирует случайный связный направленный граф.
-    """
+
     if num_nodes < 2:
         raise ValueError("Количество узлов должно быть не меньше 2.")
 
     if num_edges < num_nodes - 1:
         raise ValueError(
-            f"Количество рёбер должно быть не меньше {num_nodes - 1} "
+            f"Количество ребер должно быть не меньше {num_nodes - 1} "
             f"(для связности графа)."
         )
 
@@ -261,12 +265,12 @@ def generate_random_graph(
     G.graph["source"] = nodes[0]
     G.graph["target"] = nodes[-1]
 
-    # Создаём направленный путь (гарантирует связность)
+    # Создаем направленный путь (гарантирует связность)
     for i in range(num_nodes - 1):
         lp = random.randint(lp_min, lp_max)
         G.add_edge(nodes[i], nodes[i + 1], LP=lp)
 
-    # Добавляем дополнительные рёбра (в обе стороны для реализма)
+    # Добавляем дополнительные ребра (для работы в обе стороны)
     additional_edges = num_edges - (num_nodes - 1)
     attempts = 0
     max_attempts = additional_edges * 10
@@ -282,7 +286,7 @@ def generate_random_graph(
 
     if additional_edges > 0:
         logger.warning(
-            "Не удалось добавить все рёбра: добавлено %d из %d",
+            "Не удалось добавить все ребра: добавлено %d из %d",
             num_edges - additional_edges - (num_nodes - 1),
             num_edges - (num_nodes - 1),
         )

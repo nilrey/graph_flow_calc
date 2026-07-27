@@ -14,6 +14,7 @@ from .generator import (
     build_default_graph_1,
     build_default_graph_2,
     build_default_graph_3,
+    build_default_graph_4,
     generate_random_graph,
     validate_graph,
 )
@@ -316,8 +317,8 @@ def parse_arguments(arguments: Sequence[str]) -> ScriptArguments | None:
         raise ValueError("Параметр m не может быть отрицательным.")
 
     if mode != 0:
-        if mode not in (1, 2, 3):
-            raise ValueError("В текущей реализации подготовлены только режимы m:1, m:2 и m:3.")
+        if mode not in (1, 2, 3, 4):
+            raise ValueError("В текущей реализации подготовлены только режимы m:1, m:2, m:3, m:4.")
         return ScriptArguments(
             output_dir=output_dir,
             algorithm=algorithm,
@@ -407,6 +408,11 @@ def build_input_graph(arguments: ScriptArguments) -> nx.Graph:
     if arguments.mode == 3:
         graph = build_default_graph_3()
         logger.info("Выбран подготовленный граф №3")
+        return graph
+
+    if arguments.mode == 4:
+        graph = build_default_graph_4()
+        logger.info("Выбран подготовленный граф №4")
         return graph
 
     raise ValueError("Не задан источник входного графа.")

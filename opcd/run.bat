@@ -8,7 +8,7 @@ echo Рабочая папка:
 echo %CD%
 echo.
 
-python -m opcd.opcd_bandwidth m:0 ii:0 io:0 pn:10 ev:0 ep:0 bl:10 bh:100 of:".\opcd_results"
+python -m opcd.opcd_bandwidth m:0 ii:0 io:0 pn:10 ev:0 ep:0 bl:10 bh:100 of:".\results\opcd"
 
 set "EXIT_CODE=%ERRORLEVEL%"
 

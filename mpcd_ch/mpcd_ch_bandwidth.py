@@ -9,7 +9,7 @@ from pathlib import Path
 from time import perf_counter
 from typing import Sequence
 
-from .calc_channel_bandwidth import calc_channel_bandwidth
+from .algorithm import calc_bandwidth
 from .generator import (
     build_default_graph_1,
     build_default_graph_2,
@@ -747,8 +747,8 @@ def run(
 
         validate_graph(graph)
 
-        # Расчёт
-        calculated_graph = calc_channel_bandwidth(graph)
+        # Расчет
+        calculated_graph = calc_bandwidth(graph)
 
         path = calculated_graph.graph.get("path", [])
         bandwidth = calculated_graph.graph.get("P")
@@ -927,6 +927,7 @@ def main(
 
         return 1
 
+    # Был выполнен ver или ?.
     if parsed_arguments is None:
         return 0
 

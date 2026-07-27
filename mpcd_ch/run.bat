@@ -8,7 +8,7 @@ echo Рабочая папка:
 echo %CD%
 echo.
 
-python -m mpcd_ch.mpcd_ch_bandwidth a:1 m:1 ii:0 io:0 of:".\mpcd_ch_results\test"
+python -m mpcd_ch.mpcd_ch_bandwidth a:1 m:1 ii:0 io:0 of:".\mpcd_ch_results"
 
 set "EXIT_CODE=%ERRORLEVEL%"
 

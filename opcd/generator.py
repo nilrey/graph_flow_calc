@@ -6,6 +6,8 @@ import networkx as nx
 logger = logging.getLogger(__name__)
 
 
+# Создание предустановленных графов
+
 def build_default_graph_1() -> nx.Graph:
     """Контрольный пример 1: цепочка из 4 узлов, 3 ребра."""
     G = nx.Graph()
@@ -57,7 +59,7 @@ def build_default_graph_2() -> nx.Graph:
 
     return G
 
-# Контрольный пример №3: цепочка из 10 узлов, 9 рёбер.
+# Контрольный пример №3: цепочка из 10 узлов, 9 ребер.
 # Ожидаемый результат: P = 45 (минимальное значение среди всех LP)
 
 def build_default_graph_3() -> nx.Graph:
@@ -86,14 +88,14 @@ def build_default_graph_3() -> nx.Graph:
     
 def validate_graph(G: nx.Graph) -> bool:
     """
-    Проверяет граф перед расчётом.
+    Проверяет граф перед расчетом.
 
     Проверяется:
     - заданы ли source и target;
     - существуют ли source и target;
     - является ли граф связным;
-    - является ли граф путём (цепочкой);
-    - есть ли у всех рёбер атрибут LP;
+    - является ли граф путем (цепочкой);
+    - есть ли у всех ребер атрибут LP;
     - LP является числом >= 0.
     """
 
@@ -118,7 +120,7 @@ def validate_graph(G: nx.Graph) -> bool:
     if not nx.is_connected(G):
         raise ValueError("Graph must be connected!")
 
-    # Проверка, что граф является путём (цепочкой):
+    # Проверка, что граф является путем (цепочкой):
     # - у source и target степень 1
     # - у всех остальных узлов степень 2
     for node in G.nodes:
@@ -166,20 +168,13 @@ def validate_graph(G: nx.Graph) -> bool:
 
     return True
 
+# Генерация ошибкок
 
-def distort_edge_parameters(
+def distort_parameters(
     G: nx.Graph,
-    error_parameter: int = 0,
-    error_value: int = 0,
+    error_parameter: int = 0, # количество ребер у которых удален атрибут LP
+    error_value: int = 0, # количество ребер у которых значение LP будет некорректное
 ) -> nx.Graph:
-    """
-    Искажает параметры рёбер графа.
-
-    error_parameter:
-        Количество рёбер, у которых будет удалён атрибут LP.
-    error_value:
-        Количество рёбер, у которых значение LP будет заменено на некорректное.
-    """
 
     if error_parameter < 0:
         raise ValueError(
@@ -221,7 +216,7 @@ def distort_edge_parameters(
     G.graph["count_ev"] = count_ev
 
     logger.info(
-        "Искажение параметров рёбер завершено: "
+        "Искажение параметров ребер завершено: "
         "count_ep=%d, count_ev=%d",
         count_ep,
         count_ev,
@@ -229,24 +224,15 @@ def distort_edge_parameters(
 
     return G
 
+# Генерация случайного графа c заданным числом узлов.
 
 def generate_random_path(
-    num_nodes: int,
-    error_parameter: int = 0,
-    error_value: int = 0,
-    lp_min: int = 10,
-    lp_max: int = 100,
+    num_nodes: int, # количество узлов (>= 2)
+    lp_min: int = 10, # минимальное значение LP
+    lp_max: int = 100, # максимальное значение LP
+    error_parameter: int = 0, # количество ребер с удаленным LP
+    error_value: int = 0, # количество ребер с некорректным LP
 ) -> nx.Graph:
-    """
-    Генерирует случайную цепочку (путь) из num_nodes узлов.
-
-    Параметры:
-        num_nodes: количество узлов (>= 2)
-        error_parameter: количество рёбер с удалённым LP
-        error_value: количество рёбер с некорректным LP
-        lp_min: минимальное значение LP
-        lp_max: максимальное значение LP
-    """
 
     if num_nodes < 2:
         raise ValueError(
@@ -284,7 +270,7 @@ def generate_random_path(
         G.add_edge(nodes[i], nodes[i + 1], LP=lp)
 
     if error_parameter != 0 or error_value != 0:
-        G = distort_edge_parameters(
+        G = distort_parameters(
             G,
             error_parameter=error_parameter,
             error_value=error_value,
